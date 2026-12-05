@@ -1,6 +1,17 @@
 extends layout
 
 block content
-  h1= message
-  h2= error.status
-  pre #{error.stack}
+  section.error-page
+    //- Friendly messages only: no status codes or stack traces for visitors.
+    //- The real error still prints in the terminal for you to debug.
+    if message === 'Not Found'
+      h1 We couldn't find that page
+      p The page you're looking for doesn't exist or may have moved.
+    else
+      h1 Something went wrong
+      p Sorry, we hit a problem on our end. Please try again in a moment.
+
+    p
+      a(href='/') Back to the home page
+      |  or
+      a(href='/menu') see our menu
