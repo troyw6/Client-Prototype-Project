@@ -1,7 +1,54 @@
 doctype html
-html
+html(lang='en')
   head
-    title= title
+    meta(charset='utf-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1')
+    title= title ? `${title} | Downtown Donuts` : 'Downtown Donuts'
+
+    //- Brand fonts from Google Fonts: Italianno (logo-style name) and Montserrat (regular + italic)
+    link(rel='preconnect', href='https://fonts.googleapis.com')
+    link(rel='preconnect', href='https://fonts.gstatic.com', crossorigin)
+    link(rel='stylesheet', href='https://fonts.googleapis.com/css2?family=Italianno&family=Montserrat:ital@0;1&display=swap')
+
     link(rel='stylesheet', href='/stylesheets/style.css')
+
   body
-    block content
+    //- Lets keyboard users jump past the nav straight to the page content
+    a.skip-link(href='#main-content') Skip to main content
+
+    header.site-header
+      a.logo(href='/')
+        img(src='/images/logo.png', alt='Downtown Donuts - home')
+
+      nav(aria-label='Main navigation')
+        ul.nav-links
+          li: a(href='/') Home
+          li: a(href='/menu') Menu
+          li: a(href='/about') About Us
+          li: a(href='/comments') Comments
+
+    main#main-content
+      //- Each page fills this in with its own "block content"
+      block content
+
+    footer.site-footer
+      section
+        h2 Hours
+        p Mon&ndash;Fri 6AM&ndash;6PM
+        p Sat&ndash;Sun 7AM&ndash;4PM
+
+      section
+        h2 Visit Us
+        address
+          | 123 Main Street, Downtown
+          br
+          a(href='tel:5558675309') (555) 867-5309
+
+      section
+        h2 Order Online
+        ul.order-links
+          li: a(href='https://www.ubereats.com', target='_blank', rel='noopener') UberEats
+          li: a(href='https://www.doordash.com', target='_blank', rel='noopener') DoorDash
+          li: a(href='https://www.grubhub.com', target='_blank', rel='noopener') GrubHub
+
+      p.copyright &copy; 2026 Downtown Donuts. Family-owned since 1992.

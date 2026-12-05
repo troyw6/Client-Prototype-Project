@@ -1,23 +1,29 @@
 extends layout
 
 block content
-  h1= title
-  p Welcome to #{title}
-  ol
-  each val in todos
-    li
-      span= val.task + ' - '
-      if val.completed > 0
-        span Completed
-      else
-        span Not Completed
-      form(method='POST' action='/delete')
-        input(type='hidden', name='id', value=val.id)
-        button(type='submit') Delete
+  section.hero
+    h1.brand-name Downtown Donuts
+    p.tagline Family-owned since 1992. Handcrafted donuts and locally roasted coffee, fresh every morning.
+    a(href='/menu') See the menu
 
-  hr
-  h2 Add a new task
-  form(method='POST' action='/create')
-    label(for='task') Task:
-    input(type='text', name='task', id='task', required)
-    button(type='submit') Create Task
+  section.order-online
+    h2 Order Online
+    p Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    ul.order-buttons
+      li: a(href='https://www.ubereats.com', target='_blank', rel='noopener') UberEats
+      li: a(href='https://www.doordash.com', target='_blank', rel='noopener') DoorDash
+      li: a(href='https://www.grubhub.com', target='_blank', rel='noopener') GrubHub
+
+  section.favorites
+    h2 Fan Favorites
+    p Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.
+
+  section.story-teaser
+    h2 Our Story
+    p Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam.
+    a(href='/about') Read more about us
+
+  section.visit
+    h2 Visit Us
+    p 123 Main Street, Downtown
+    p Mon&ndash;Fri 6AM&ndash;6PM &middot; Sat&ndash;Sun 7AM&ndash;4PM

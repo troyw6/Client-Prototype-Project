@@ -1,0 +1,27 @@
+extends layout
+
+block content
+  h1 Customer Comments
+  p.intro We love hearing from you. Leave a comment below.
+
+  section.comment-form-section
+    h2 Leave a Comment
+    //- The form doesn't submit anywhere yet; the POST route comes with the comments system
+    form#comment-form
+      div.form-field
+        label(for='name') Name
+        input#name(type='text', name='name')
+      div.form-field
+        label(for='message') Comment
+        textarea#message(name='message', rows='5')
+      button(type='submit') Post Comment
+
+  section.comment-list-section
+    h2 What People Are Saying
+    //- Placeholder; real comments will come from the database
+    article.comment
+      h3 Jane D.
+      p Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      p.comment-time 2 hours ago
+
+    //- TODO: pagination (Page 1 of N) once there are more than 10 comments
