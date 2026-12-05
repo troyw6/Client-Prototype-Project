@@ -1,6 +1,6 @@
 # CS208 Full Stack Final Project - Donut Shop Application
 
-- Name: John Doe
+- Name: Troy Walter
 - GitHub: [https://github.com/johndoe](https://github.com/johndoe)
 - Term: Spring 2026
 
