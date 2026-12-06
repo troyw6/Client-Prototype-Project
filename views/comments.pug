@@ -6,22 +6,45 @@ block content
 
   section.comment-form-section
     h2 Leave a Comment
-    //- The form doesn't submit anywhere yet; the POST route comes with the comments system
+    //- public/javascripts/comments.js sends this form to the server with fetch
     form#comment-form
       div.form-field
         label(for='name') Name
-        input#name(type='text', name='name')
+        input#name(type='text', name='name', maxlength='50', required, autocomplete='name', aria-describedby='name-error')
+        p#name-error.field-error
+
       div.form-field
         label(for='message') Comment
-        textarea#message(name='message', rows='5')
+        textarea#message(name='message', rows='5', maxlength='500', required, aria-describedby='message-hint message-error')
+        p#message-hint.field-hint Up to 500 characters.
+        p#message-error.field-error
+
       button(type='submit') Post Comment
+      //- role="status" makes screen readers announce messages that appear here
+      p#form-status.form-status(role='status')= posted ? 'Thanks! Your comment was posted.' : ''
 
   section.comment-list-section
     h2 What People Are Saying
-    //- Placeholder; real comments will come from the database
-    article.comment
-      h3 Jane D.
-      p Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      p.comment-time 2 hours ago
 
-    //- TODO: pagination (Page 1 of N) once there are more than 10 comments
+    if loadError
+      p.error-message(role='alert')= loadError
+    else if comments.length === 0
+      p.empty-message No comments yet. Be the first to leave one!
+    else
+      //- "=" escapes HTML, so a comment containing <script> shows as plain text
+      each comment in comments
+        article.comment
+          h3= comment.name
+          p.comment-message= comment.message
+          p.comment-time
+            time(datetime=comment.isoDate)= comment.timeAgo
+
+      if totalPages > 1
+        nav.pagination(aria-label='Comment pages')
+          if page > 1
+            a(href=`/comments?page=${page - 1}`) &larr; Newer
+          span Page #{page} of #{totalPages}
+          if page < totalPages
+            a(href=`/comments?page=${page + 1}`) Older &rarr;
+
+  script(src='/javascripts/comments.js')
