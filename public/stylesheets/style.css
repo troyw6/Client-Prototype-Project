@@ -71,6 +71,65 @@ h3 {
 }
 
 
+/* ---------- Links ---------- */
+
+/* Replace the browser's default blue with a brand color */
+a {
+  color: var(--dark-green);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--saffron);
+  text-decoration-thickness: 2px;
+}
+
+
+/* ---------- Color sections ----------
+   Brand rule: black text on Seasalt, Seasalt text on colored
+   backgrounds, and never a black background. Put one of these
+   classes on a section instead of setting colors one by one. */
+
+.section-light,
+.section-dark {
+  padding: calc(var(--space) * 2);
+}
+
+.section-light {
+  background-color: var(--seasalt);
+  color: var(--black);
+}
+
+.section-dark {
+  background-color: var(--dark-green);
+  color: var(--seasalt);
+}
+
+.section-dark a {
+  color: var(--seasalt);
+}
+
+.section-dark :focus-visible {
+  outline-color: var(--saffron);
+}
+
+/* Buttons stay dark green with Seasalt text so they follow the rule
+   on any background; Saffron is only the decorative border. */
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--saffron);
+  border-radius: 999px;
+  background-color: var(--dark-green);
+  color: var(--seasalt);
+  text-decoration: none;
+}
+
+.button:hover {
+  box-shadow: 0 0 0 2px var(--saffron);
+}
+
+
 /* ---------- Keyboard focus and skip link ---------- */
 
 :focus-visible {

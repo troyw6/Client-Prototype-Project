@@ -18,16 +18,20 @@ html(lang='en')
 
     header.site-header
       a.logo(href='/')
-        img(src='/images/logo.png', alt='Downtown Donuts - home')
+        img(src='/images/logo-dark-bg.png', alt='Downtown Donuts - home', width='150', height='95')
 
       nav(aria-label='Main navigation')
-        ul.nav-links
-          li: a(href='/') Home
-          li: a(href='/menu') Menu
-          li: a(href='/about') About Us
-          li: a(href='/comments') Comments
+        //- Only shown on small screens; nav.js opens and closes the list
+        button.nav-toggle(type='button', aria-expanded='false', aria-controls='nav-links') Menu
+        //- aria-current marks the page you're on for screen readers (and the CSS underline)
+        ul#nav-links.nav-links
+          li: a(href='/', aria-current=title === 'Home' ? 'page' : false) Home
+          li: a(href='/menu', aria-current=title === 'Menu' ? 'page' : false) Menu
+          li: a(href='/about', aria-current=title === 'About Us' ? 'page' : false) About Us
+          li: a(href='/comments', aria-current=title === 'Comments' ? 'page' : false) Comments
 
-    main#main-content
+    //- tabindex -1 lets the skip link move keyboard focus here
+    main#main-content(tabindex='-1')
       //- Each page fills this in with its own "block content"
       block content
 
@@ -52,3 +56,5 @@ html(lang='en')
           li: a(href='https://www.grubhub.com', target='_blank', rel='noopener') GrubHub
 
       p.copyright &copy; 2026 Downtown Donuts. Family-owned since 1992.
+
+    script(src='/javascripts/nav.js')
