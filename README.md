@@ -1,7 +1,7 @@
 # CS208 Full Stack Final Project - Downtown Donuts Website
 
 - Name: Troy Walter
-- GitHub:(https://github.com/troyw6)
+- GitHub: (https://github.com/troyw6)
 - Term: Fall 2026
 
 ## Project Description
@@ -18,14 +18,24 @@ CSS with no frameworks.
 
 ### Pages
 
-| Page              | Route       | Description                                      |
-| ----------------- | ----------- | ------------------------------------------------ |
-| Landing Page      | `/`         | TODO                                             |
-| Menu              | `/menu`     | TODO                                             |
-| About Us          | `/about`    | TODO                                             |
-| Customer Comments | `/comments` | TODO                                             |
+| Page              | Route       | Description                                                  |
+| ----------------- | ----------- | ------------------------------------------------------------ |
+| Landing Page      | `/`         | Hero, online ordering links, favorites and a story teaser    |
+| Menu              | `/menu`     | Donuts, coffee, drinks and breakfast items                   |
+| About Us          | `/about`    | The shop's history as a family business since 1992           |
+| Customer Comments | `/comments` | Read and post comments, 10 per page, saved in the database   |
 
-<!-- Update the routes above to match what you actually build. -->
+### Project Structure
+
+```
+app.js                      Express setup, middleware and error handling
+bin/db.js                   Database connection settings
+routes/index.js             Page routes and the comments GET/POST routes
+views/                      Pug templates (layout, pages and error page)
+public/stylesheets/         Hand-written CSS
+public/javascripts/         Browser script for the comment form
+setup_scripts/              Database install and table scripts
+```
 
 ## Setup Instructions
 
@@ -66,18 +76,25 @@ Check that the database is running:
 sudo service mariadb status
 ```
 
-### 3. Create the Database Tables
+### 3. Create the Comments Table
 
-Create the tables by running the following command (password `12345`):
+Create the database and the `comments` table (password `12345`):
 
 ```bash
-sudo mysql -u root -p < ./setup_scripts/create_demo_table.sql
+sudo mysql -u root -p < ./setup_scripts/create_comments_table.sql
 ```
 
-Check that the database was created. You should see `cs208demo` in the list:
+Optionally, add 12 sample comments so you can see pagination right away:
 
 ```bash
-mysql -u root -p -e 'show databases;'
+sudo mysql -u root -p < ./setup_scripts/seed_comments.sql
+```
+
+Check that the table was created. You should see `id`, `name`, `message` and
+`created_at`:
+
+```bash
+mysql -u root -p cs208demo -e 'DESCRIBE comments;'
 ```
 
 ### 4. Install Dependencies
@@ -151,10 +168,24 @@ Tip: jot these down in a notes file as they happen.
 
 ## Troubleshooting
 
+### Restarting a Codespace
+
+When a Codespace stops or restarts, your files and database data are kept, but
+the database server stops. If you see
+`ERROR 2002 (HY000): Can't connect to local server through socket`, start it
+again, then start the app:
+
+```bash
+sudo service mariadb start
+npm start
+```
+
+You do not need to rerun the install or table scripts.
+
 ### Database User and Password
 
 If you have trouble connecting to the database, check that the user and
-password in `db.js` match what you set during the install script. If you used
+password in `bin/db.js` match what you set during the install script. If you used
 the setup steps above as written, you should not need to change anything.
 
 ### Make Sure the Database Is Running
@@ -169,10 +200,16 @@ sudo service mariadb start
 If MariaDB isn't installed at all (for example, in a new Codespace), run
 `./setup_scripts/install_db.sh` again.
 
-### Missing `cs208demo` Database
+### Missing Database or Table
 
-If `cs208demo` doesn't appear when you run `show databases;`, rerun step 3
-to create it.
+If you see `Unknown database 'cs208demo'` or
+`Table 'cs208demo.comments' doesn't exist`, rerun
+`create_comments_table.sql` from step 3. It creates both.
+
+### No Database Selected
+
+If `DESCRIBE comments;` says no database is selected, put the database name in
+the command: `mysql -u root -p cs208demo -e 'DESCRIBE comments;'`.
 
 ### Starting Over
 
@@ -188,4 +225,9 @@ from the same repository.
   (Node.js, Express, Pug, MariaDB), including the database setup scripts.
 - **Client assets:** Downtown Donuts Brand Guidelines, logo, and menu PDF,
   provided with the assignment.
+- **Fonts:** [Italianno](https://fonts.google.com/specimen/Italianno) and
+  [Montserrat](https://fonts.google.com/specimen/Montserrat) from Google Fonts.
+- **AI assistance:** Claude (Anthropic) helped with the README outline, page
+  templates, stylesheet starting point, and the comments routes and form
+  script. <!-- Describe this in your own words and check your course's AI policy. -->
 <!-- Add every tutorial, docs page, Stack Overflow answer, font, or image you use. -->
