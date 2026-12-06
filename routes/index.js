@@ -2,6 +2,43 @@ const express = require('express');
 const router = express.Router();
 
 const COMMENTS_PER_PAGE = 10;
+const NAME_MAX = 50;      // matches VARCHAR(50) in the comments table
+const MESSAGE_MAX = 500;  // matches VARCHAR(500)
+
+/* Cleans user input before it is saved:
+   removes HTML tags (like <script> or <img onerror=...>) and invisible
+   control characters, then trims spaces from both ends.
+   Pug also escapes output with "=", so this is a second layer of XSS protection. */
+function sanitize(value) {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim();
+}
+
+/* Checks a submitted comment. Returns the cleaned values and an errors
+   object: an empty errors object means the comment is valid. */
+function validateComment(body) {
+  const name = sanitize(body.name);
+  const message = sanitize(body.message);
+  const errors = {};
+
+  // Empty or whitespace-only input is empty after sanitize() trims it
+  if (!name) {
+    errors.name = 'Please enter your name.';
+  } else if (name.length > NAME_MAX) {
+    errors.name = `Your name must be ${NAME_MAX} characters or fewer.`;
+  }
+
+  if (!message) {
+    errors.message = 'Please write a comment.';
+  } else if (message.length > MESSAGE_MAX) {
+    errors.message = `Your comment must be ${MESSAGE_MAX} characters or fewer (it has ${message.length}).`;
+  }
+
+  return { name, message, errors };
+}
 
 /* Turns a date into "5 minutes ago", "3 days ago", or "Dec 5, 2026" if older than a week */
 function timeAgo(date) {
@@ -82,12 +119,46 @@ router.get('/comments', function (req, res) {
             comments: comments,
             page: page,
             totalPages: totalPages,
+            // ?posted=1 is added by the browser script after a successful post
+            posted: req.query.posted === '1',
           });
         }
       );
     });
   } catch (err) {
     showLoadError(err);
+  }
+});
+
+/* Save a new comment. The browser script sends JSON and gets JSON back:
+   201 = saved, 400 = validation errors, 500 = database problem. */
+router.post('/comments', function (req, res) {
+  function showSaveError(err) {
+    console.error('Error saving comment:', err);
+    res.status(500).json({
+      error: "We couldn't save your comment right now. Please try again in a few minutes.",
+    });
+  }
+
+  // req.body is undefined if no body was sent at all
+  const { name, message, errors } = validateComment(req.body || {});
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ errors: errors });
+  }
+
+  try {
+    // created_at is left out on purpose: the database fills in the server time
+    req.db.query(
+      'INSERT INTO comments (name, message) VALUES (?, ?);',
+      [name, message],
+      (err) => {
+        if (err) return showSaveError(err);
+        res.status(201).json({ ok: true });
+      }
+    );
+  } catch (err) {
+    showSaveError(err);
   }
 });
 
