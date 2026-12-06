@@ -1,7 +1,7 @@
 /* ==========================================================
    Downtown Donuts - main stylesheet
-   Mobile-first: the base styles are for phones, and the
-   media query at the bottom adds layout for wider screens.
+   Mobile-first: the base styles are for phones, and the media
+   queries at the bottom add layout for tablets and desktops.
    ========================================================== */
 
 
@@ -11,13 +11,14 @@
   --dark-green: #10291D;
   --saffron: #F7C64A;
   --seasalt: #F7F7F7;
-  --cool-gray: #7F7F9A; /* estimated from the swatch; the guide's label is a typo */
+  --cool-gray: #7F7F9A; /* sampled from the swatch; the guide's label is a typo */
   --black: #000000;
 
   --font-brand: 'Italianno', cursive;
   --font-main: 'Montserrat', Arial, sans-serif;
 
   --space: 1rem;
+  --radius: 12px;
   --max-width: 1100px;
 }
 
@@ -42,12 +43,17 @@ ul {
 img {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 
 /* ---------- Base typography ---------- */
 
+/* Column layout keeps the footer at the bottom on short pages */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   font-family: var(--font-main);
   font-weight: 400;
   line-height: 1.6;
@@ -63,11 +69,44 @@ h3 {
   line-height: 1.2;
 }
 
+h1 {
+  margin-bottom: 0.75rem;
+  font-size: 2.25rem;
+}
+
+h2 {
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p + p {
+  margin-top: 0.75rem;
+}
+
+/* A short Saffron line under each page-content heading (decorative, per the guide) */
+main h2::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin-top: 0.5rem;
+  background-color: var(--saffron);
+}
+
 /* Italianno is only for the "Downtown Donuts" name */
 .brand-name {
   font-family: var(--font-brand);
-  font-size: 3rem;
+  font-size: 4rem;
   line-height: 1;
+}
+
+.intro {
+  margin-bottom: 2rem;
+  font-size: 1.1rem;
 }
 
 
@@ -93,6 +132,7 @@ a:hover {
 .section-light,
 .section-dark {
   padding: calc(var(--space) * 2);
+  border-radius: var(--radius);
 }
 
 .section-light {
@@ -109,24 +149,44 @@ a:hover {
   color: var(--seasalt);
 }
 
-.section-dark :focus-visible {
-  outline-color: var(--saffron);
-}
 
-/* Buttons stay dark green with Seasalt text so they follow the rule
-   on any background; Saffron is only the decorative border. */
-.button {
+/* ---------- Buttons ----------
+   Dark Green with Seasalt text, so the text rule holds on any
+   background. Saffron is only the decorative border and hover ring. */
+
+.button,
+.order-buttons a,
+button[type='submit'] {
   display: inline-block;
   padding: 0.75rem 1.5rem;
   border: 2px solid var(--saffron);
   border-radius: 999px;
   background-color: var(--dark-green);
   color: var(--seasalt);
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.button:hover {
+.button:hover,
+.order-buttons a:hover,
+button[type='submit']:hover {
   box-shadow: 0 0 0 2px var(--saffron);
+}
+
+/* Shown while a comment is being sent */
+button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.order-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
 }
 
 
@@ -137,9 +197,11 @@ a:hover {
   outline-offset: 3px;
 }
 
-/* Dark green outlines would vanish on the dark header and footer */
+/* Dark Green outlines would vanish on dark backgrounds */
 .site-header :focus-visible,
-.site-footer :focus-visible {
+.site-footer :focus-visible,
+.section-dark :focus-visible,
+.hero :focus-visible {
   outline-color: var(--saffron);
 }
 
@@ -161,23 +223,24 @@ a:hover {
 /* ---------- Header and navigation ---------- */
 
 .site-header {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space);
-  padding: var(--space);
+  padding: 0.75rem var(--space);
   background-color: var(--dark-green);
   border-bottom: 2px solid var(--saffron);
 }
 
 .logo img {
-  width: 160px;
+  width: 120px;
 }
 
 .nav-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.25rem 1.5rem;
   padding: 0;
   list-style: none;
@@ -190,20 +253,224 @@ a:hover {
   text-decoration: none;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a[aria-current='page'] {
   text-decoration: underline;
   text-decoration-color: var(--saffron);
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 
+/* The menu button only appears on small screens when JavaScript is running */
+.nav-toggle {
+  display: none;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--saffron);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--seasalt);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* nav.js adds .has-js. Without JavaScript the links simply stay visible. */
+.has-js .nav-toggle {
+  display: inline-block;
+}
+
+.has-js .nav-links {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  flex-direction: column;
+  padding: 0.5rem var(--space) var(--space);
+  background-color: var(--dark-green);
+  border-bottom: 2px solid var(--saffron);
+}
+
+.has-js .nav-links.is-open {
+  display: flex;
+}
+
 
 /* ---------- Main content ---------- */
 
 main {
+  flex: 1;
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: calc(var(--space) * 2) var(--space);
+  padding: calc(var(--space) * 2) var(--space) calc(var(--space) * 3);
+}
+
+/* Focus lands here from the skip link; no outline needed on the whole page */
+main:focus {
+  outline: none;
+}
+
+main > section + section {
+  margin-top: 3rem;
+}
+
+
+/* ---------- Landing page ---------- */
+
+.hero {
+  padding: 3rem var(--space);
+  border-radius: var(--radius);
+  background-color: var(--dark-green);
+  color: var(--seasalt);
+  text-align: center;
+}
+
+/* The name works like the logo here, so it is Saffron on Dark Green */
+.hero .brand-name {
+  margin-bottom: 1rem;
+  color: var(--saffron);
+  font-size: 4.5rem;
+}
+
+.hero .tagline {
+  max-width: 34rem;
+  margin: 0 auto 1.5rem;
+}
+
+.hero a {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--saffron);
+  border-radius: 999px;
+  color: var(--seasalt);
+  text-decoration: none;
+}
+
+.hero a:hover {
+  box-shadow: 0 0 0 2px var(--saffron);
+}
+
+
+/* ---------- Menu page ---------- */
+
+.menu-list {
+  display: grid;
+  gap: 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name and price on one row, description underneath */
+.menu-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--cool-gray);
+}
+
+.menu-list li p:not(.price) {
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
+}
+
+.price {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 0;
+}
+
+
+/* ---------- Comments page ---------- */
+
+#comment-form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 600px;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+input[type='text'],
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--cool-gray);
+  border-radius: 8px;
+  background-color: var(--seasalt);
+  color: var(--black);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* The brand palette has no red, so problems are marked with a thicker
+   border plus a written message, never by color alone */
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border: 2px solid var(--dark-green);
+}
+
+.field-hint {
+  font-size: 0.85rem;
+}
+
+.field-error:not(:empty) {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--saffron);
+  font-size: 0.9rem;
+}
+
+.form-status,
+.error-message {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--saffron);
+  border-radius: 8px;
+}
+
+/* Kept on the page (not display: none) so screen readers still announce
+   messages added to it later; it just takes no space while empty */
+.form-status:empty {
+  padding: 0;
+  border: 0;
+}
+
+.form-status.success {
+  background-color: var(--dark-green);
+  color: var(--seasalt);
+}
+
+.comment {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--cool-gray);
+}
+
+/* pre-line keeps the line breaks people type; anywhere stops one very long
+   word (like 500 x's) from stretching the page sideways */
+.comment-message {
+  margin-top: 0.35rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.comment-time {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
 }
 
 
@@ -221,7 +488,7 @@ main {
 
 .site-footer h2 {
   margin-bottom: 0.5rem;
-  font-size: 1.1rem;
+  font-size: 1rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -247,22 +514,74 @@ main {
 }
 
 
-/* ---------- Tablet and desktop (768px and wider) ---------- */
+/* ---------- Tablet (768px and wider) ---------- */
 
 @media (min-width: 768px) {
+  h1 {
+    font-size: 2.75rem;
+  }
+
   .site-header {
+    padding: 0.75rem calc(var(--space) * 2);
+  }
+
+  .logo img {
+    width: 150px;
+  }
+
+  /* Wide enough for the full nav, so hide the button and show the links */
+  .has-js .nav-toggle {
+    display: none;
+  }
+
+  .has-js .nav-links {
+    display: flex;
+    position: static;
     flex-direction: row;
-    justify-content: space-between;
-    padding: var(--space) calc(var(--space) * 2);
+    padding: 0;
+    background-color: transparent;
+    border-bottom: 0;
+  }
+
+  .hero {
+    padding: 4.5rem 2rem;
+  }
+
+  .hero .brand-name {
+    font-size: 6rem;
+  }
+
+  .menu-list {
+    grid-template-columns: 1fr 1fr;
   }
 
   .site-footer {
     grid-template-columns: repeat(3, 1fr);
+    padding: calc(var(--space) * 2.5) calc(var(--space) * 2);
     text-align: left;
   }
 
   .copyright {
     grid-column: 1 / -1;
     text-align: center;
+  }
+}
+
+
+/* ---------- Desktop (1024px and wider) ---------- */
+
+@media (min-width: 1024px) {
+  main {
+    padding-top: calc(var(--space) * 3);
+  }
+
+  .hero .brand-name {
+    font-size: 7.5rem;
+  }
+
+  /* Center the footer columns under the page content */
+  .site-footer {
+    padding-left: max(calc(var(--space) * 2), calc((100% - var(--max-width)) / 2));
+    padding-right: max(calc(var(--space) * 2), calc((100% - var(--max-width)) / 2));
   }
 }
