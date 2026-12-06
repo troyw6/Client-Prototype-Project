@@ -1,3 +1,12 @@
+TODO: Finish filling out menu
+      Write landing and about text
+      update readme
+      check device support
+
+
+
+
+
 Problem with having to restart database after every reset. Different errors. Just restart database
 To fix: sudo service mariadb start
 
